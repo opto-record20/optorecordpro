@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OptoRecord – Screening Suite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .test-hub {
+            max-width: 600px;
+            margin: 4rem auto;
+            text-align: center;
+        }
+        .test-list-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            backdrop-filter: blur(20px);
+        }
+        .test-item {
+            display: flex;
+            align-items: center;
+            padding: 1.25rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid transparent;
+            border-radius: 16px;
+            margin-bottom: 0.75rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--text);
+        }
+        .test-item:hover {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: var(--accent);
+            transform: scale(1.02);
+        }
+        .test-item i { margin-right: 1.25rem; color: var(--accent); }
+        .test-item span { font-weight: 500; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon"><i data-lucide="zap"></i></div>
+                    <div>
+                        <h1>Screening Suite</h1>
+                        <p>Available Vision Tests</p>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="window.location.href='services.html'">
+                    <i data-lucide="arrow-left"></i> Hub
+                </button>
+            </div>
+        </header>
+
+        <main class="test-hub">
+            <div class="test-list-card">
+                <a href="vision-check.html" class="test-item">
+                    <i data-lucide="eye"></i>
+                    <span>Visual Acuity Check</span>
+                </a>
+                <div class="test-item" style="opacity: 0.7; cursor: not-allowed;">
+                    <i data-lucide="thermometer"></i>
+                    <span>Contrast Vision</span>
+                </div>
+                <a href="color-test.html" class="test-item">
+                    <i data-lucide="palette"></i>
+                    <span>Colour Vision Assessment</span>
+                </a>
+                <div class="test-item" style="opacity: 0.7; cursor: not-allowed;">
+                    <i data-lucide="move"></i>
+                    <span>Astigmatism Refinement</span>
+                </div>
+                <div class="test-item" style="opacity: 0.7; cursor: not-allowed;">
+                    <i data-lucide="grid-3x3"></i>
+                    <span>Amsler Grid (Macular Check)</span>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

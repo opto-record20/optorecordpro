@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OptoRecord – Digital Acuity Check</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .screening-container {
+            max-width: 600px;
+            margin: 2rem auto;
+            text-align: center;
+        }
+        .calibration-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed var(--border);
+            padding: 3rem;
+            border-radius: 20px;
+            margin: 2rem 0;
+            position: relative;
+        }
+        #virtual-card {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border-radius: 10px;
+            margin: 0 auto;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .test-area {
+            background: white;
+            padding: 4rem;
+            border-radius: 24px;
+            margin: 2rem 0;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .landolt-c {
+            border: 10px solid black;
+            border-radius: 50%;
+            position: relative;
+            background: transparent;
+        }
+        .landolt-gap {
+            position: absolute;
+            background: white;
+            z-index: 2;
+        }
+        .response-ring {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            max-width: 300px;
+            margin: 2rem auto;
+        }
+        .response-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .response-btn:hover { background: var(--accent); color: white; transform: scale(1.05); }
+        .response-btn.empty { visibility: hidden; }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        #progress-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--accent);
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon"><i data-lucide="eye"></i></div>
+                    <div>
+                        <h1>Vision Check</h1>
+                        <p>Digital Acuity Screening</p>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="window.location.href='services.html'">
+                    <i data-lucide="arrow-left"></i> Exit
+                </button>
+            </div>
+        </header>
+
+        <main class="screening-container">
+            <!-- Phase 1: Calibration -->
+            <div id="calibration-section">
+                <h2 style="font-family: 'Outfit';">Screen Calibration</h2>
+                <p style="color: var(--text-muted);">To ensure accuracy, place a standard Credit/ID card on your screen and adjust the slider until the blue box matches its size.</p>
+                
+                <div class="calibration-box">
+                    <div id="virtual-card" style="width: 250px; height: 158px;"></div>
+                </div>
+
+                <div class="input-group">
+                    <label>Adjust Scale</label>
+                    <input type="range" min="100" max="500" value="250" id="scaleSlider" style="width: 100%;">
+                </div>
+
+                <button class="btn btn-primary" style="margin-top: 2rem; width: 100%;" onclick="startTest()">
+                    <i data-lucide="play"></i> I'm Ready - Start Test
+                </button>
+            </div>
+
+            <!-- Phase 2: Testing -->
+            <div id="test-section" style="display: none;">
+                <div class="progress-bar"><div id="progress-fill"></div></div>
+                <h3 id="eye-label" style="color: var(--accent); margin-bottom: 1rem;">RIGHT EYE (OD)</h3>
+                <p style="color: var(--text-muted); margin-bottom: 2rem;">Cover your left eye and keep your device at arm's length.</p>
+
+                <div class="test-area" id="main-test-box">
+                    <div id="target-c" class="landolt-c">
+                        <div id="target-gap" class="landolt-gap"></div>
+                    </div>
+                </div>
+
+                <p style="margin-bottom: 1rem;">Select the direction of the gap:</p>
+                <div class="response-ring">
+                    <button class="response-btn" onclick="checkAnswer(315)"><i data-lucide="corner-left-up"></i></button>
+                    <button class="response-btn" onclick="checkAnswer(0)"><i data-lucide="arrow-up"></i></button>
+                    <button class="response-btn" onclick="checkAnswer(45)"><i data-lucide="corner-right-up"></i></button>
+                    <button class="response-btn" onclick="checkAnswer(270)"><i data-lucide="arrow-left"></i></button>
+                    <button class="response-btn empty"></button>
+                    <button class="response-btn" onclick="checkAnswer(90)"><i data-lucide="arrow-right"></i></button>
+                    <button class="response-btn" onclick="checkAnswer(225)"><i data-lucide="corner-left-down"></i></button>
+                    <button class="response-btn" onclick="checkAnswer(180)"><i data-lucide="arrow-down"></i></button>
+                    <button class="response-btn" onclick="checkAnswer(135)"><i data-lucide="corner-right-down"></i></button>
+                </div>
+            </div>
+
+            <!-- Phase 3: Results -->
+            <div id="result-section" style="display: none;">
+                <div class="section-card glass" style="padding: 3rem;">
+                    <div class="service-icon"><i data-lucide="check-circle" style="width: 48px; height: 48px;"></i></div>
+                    <h2 style="font-family: 'Outfit'; margin-bottom: 1rem;">Screening Complete</h2>
+                    <div class="grid-2" style="margin: 2rem 0;">
+                        <div>
+                            <p style="font-size: 0.8rem; color: var(--text-muted);">Right Eye (OD)</p>
+                            <h1 id="res-od" style="color: var(--accent);">--</h1>
+                        </div>
+                        <div>
+                            <p style="font-size: 0.8rem; color: var(--text-muted);">Left Eye (OS)</p>
+                            <h1 id="res-os" style="color: var(--accent);">--</h1>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="window.location.href='index.html'" style="width: 100%;">
+                        <i data-lucide="save"></i> Record to Dashboard
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let pmm = 0; // Pixels per mm
+        let currentEye = 'OD';
+        let step = 0;
+        let trialsPerEye = 10;
+        let currentSize = 25; // Starting size in mm (large)
+        let orientations = [0, 45, 90, 135, 180, 225, 270, 315];
+        let currentRotation = 0;
+        let results = { OD: 'N/A', OS: 'N/A' };
+
+        const slider = document.getElementById('scaleSlider');
+        const card = document.getElementById('virtual-card');
+        
+        slider.oninput = function() {
+            card.style.width = this.value + 'px';
+            card.style.height = (this.value / 1.58) + 'px'; // Standard ID aspect ratio
+        };
+
+        function startTest() {
+            pmm = slider.value / 85.6; 
+            document.getElementById('calibration-section').style.display = 'none';
+            document.getElementById('test-section').style.display = 'flex';
+            document.getElementById('test-section').style.flexDirection = 'column';
+            nextTrial();
+        }
+
+        function nextTrial() {
+            if (step >= trialsPerEye) {
+                if (currentEye === 'OD') {
+                    results.OD = calculateAcuity();
+                    currentEye = 'OS';
+                    step = 0;
+                    currentSize = 25;
+                    document.getElementById('eye-label').innerText = 'LEFT EYE (OS)';
+                    alert('Right eye complete. Now cover your right eye and test your left eye.');
+                    nextTrial();
+                } else {
+                    results.OS = calculateAcuity();
+                    showResults();
+                }
+                return;
+            }
+
+            document.getElementById('progress-fill').style.width = ((step + (currentEye === 'OS' ? 10 : 0)) * 5) + '%';
+            
+            const sizePx = currentSize * pmm;
+            const borderW = sizePx / 5;
+            const element = document.getElementById('target-c');
+            element.style.width = sizePx + 'px';
+            element.style.height = sizePx + 'px';
+            element.style.borderWidth = borderW + 'px';
+            
+            currentRotation = orientations[Math.floor(Math.random() * orientations.length)];
+            const gap = document.getElementById('target-gap');
+            gap.style.width = (borderW + 4) + 'px';
+            gap.style.height = (borderW + 4) + 'px';
+            
+            element.style.transform = `rotate(${currentRotation}deg)`;
+            gap.style.top = '50%';
+            gap.style.right = `-${borderW/2 + 2}px`;
+            gap.style.transform = 'translateY(-50%)';
+        }
+
+        function checkAnswer(ans) {
+            if (ans === currentRotation) {
+                currentSize *= 0.75; // Adaptive thresholding
+            } else {
+                currentSize *= 1.1; // Staircase adjustment
+            }
+            step++;
+            nextTrial();
+        }
+
+        function calculateAcuity() {
+            // Standard viewing distance is 60cm (arm length)
+            // d = optotype size / 5
+            // Acuity = d / D (where D is distance for standard 5 arcmin subtension)
+            if (currentSize < 1.0) return '6/6 (Normal)';
+            if (currentSize < 1.5) return '6/9';
+            if (currentSize < 2.5) return '6/12';
+            if (currentSize < 5.0) return '6/18';
+            if (currentSize < 10.0) return '6/24';
+            return '6/60+';
+        }
+
+        function showResults() {
+            document.getElementById('test-section').style.display = 'none';
+            document.getElementById('result-section').style.display = 'block';
+            document.getElementById('res-od').innerText = results.OD;
+            document.getElementById('res-os').innerText = results.OS;
+        }
+
+        window.onload = () => lucide.createIcons();
+    </script>
+</body>
+</html>
